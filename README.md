@@ -1,16 +1,18 @@
 # Brief to Tickets: Client Brief → Dev-Ready Jira Tickets
 
 <!-- mk-tour -->
-[![Brief to Jira product tour](docs/walkthrough/tour.jpg)](https://muzammil-khalid.vercel.app/projects/brief-to-tickets#walkthrough)
+[![Brief to Jira walkthrough](docs/walkthrough/tour.jpg)](https://muzammil-khalid.vercel.app/cinema/brief)
 
-**[Watch the 20-second walkthrough](https://muzammil-khalid.vercel.app/projects/brief-to-tickets#walkthrough)** · Sample data
+**[Watch the film · 0:35](https://muzammil-khalid.vercel.app/cinema/brief)**  ·  [Case study](https://muzammil-khalid.vercel.app/projects/brief-to-tickets)  ·  [Pilot checklist](docs/walkthrough/acceptance.md)
 
-### Spot the unanswered questions
+Export a QA checklist with source references, acceptance criteria, open questions and an evidence line for each non-epic ticket.
 
-Enter a client brief. Review generated tickets and export the blocking questions to a text file with the ticket IDs and a space for each answer.
+```mermaid
+flowchart LR
+ A["Read a brief"] --> B["Check evidence"] --> C["Prepare a handoff"]
+```
 
-The decisions file only includes questions linked to blocked work. Review drafts with the client before importing them.
-
+The film illustrates the core product. The latest controls are documented below and may postdate the recording.
 <!-- /mk-tour -->
 
 ```

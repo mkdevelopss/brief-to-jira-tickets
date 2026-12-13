@@ -161,7 +161,7 @@
           <button class="btn btn-ghost btn-sm" data-blockers>Export blocking questions</button>
           <button class="btn btn-ghost btn-sm" data-copy-questions>Copy questions for the client</button>
           <div class="menu"><button class="btn btn-dark btn-sm" data-menu aria-expanded="false">Export ▾</button>
-            <div class="menu-list" hidden><button data-export="csv">Jira CSV</button><button data-export="json">JSON</button><button data-export="md">Markdown report</button></div></div>
+            <div class="menu-list" hidden><button data-export="csv">Jira CSV</button><button data-export="qa" ${stories.length?"":"disabled"}>QA checklist</button><button data-export="json">JSON</button><button data-export="md">Markdown report</button></div></div>
           <a class="btn btn-primary btn-sm" href="#new">New brief</a>
         </div>
       </div>
@@ -301,6 +301,14 @@
     }
     else if (t.hasAttribute("data-menu")) { const l = t.nextElementSibling; l.hidden = !l.hidden; t.setAttribute("aria-expanded", String(!l.hidden)); }
     else if (t.dataset.export) {
+      if (t.dataset.export === "qa") {
+        const cases = result.tickets.filter(x => x.type !== "Epic").map(x => [
+          x.id + " · " + x.title, x.status, "Source  " + (x.source || "Check the brief"),
+          ...(x.acceptance_criteria.length ? x.acceptance_criteria : ["Clarify acceptance criteria"]).map(c => "[ ] " + c),
+          ...x.questions.map(q => "Resolve  " + q), "Evidence  __________"
+        ].join("\n"));
+        download("qa-checklist.txt", cases.join("\n\n"), "text/plain");
+      }
       if (t.dataset.export === "csv") download("tickets_jira.csv", jiraCsv(), "text/csv");
       if (t.dataset.export === "json") download("tickets.json", JSON.stringify({ tickets: result.tickets, open_questions: result.questions }, null, 2), "application/json");
       if (t.dataset.export === "md") download("tickets.md", result.markdown, "text/markdown");
