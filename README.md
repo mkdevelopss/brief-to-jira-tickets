@@ -1,5 +1,18 @@
 # Brief to Tickets: Client Brief → Dev-Ready Jira Tickets
 
+<!-- mk-tour -->
+[![Brief to Jira product tour](docs/walkthrough/tour.jpg)](https://muzammil-khalid.vercel.app/projects/brief-to-tickets#walkthrough)
+
+**[Watch the 20-second walkthrough](https://muzammil-khalid.vercel.app/projects/brief-to-tickets#walkthrough)** · Sample data
+
+### Spot the unanswered questions
+
+Enter a client brief. Review generated tickets and export the blocking questions to a text file with the ticket IDs and a space for each answer.
+
+The decisions file only includes questions linked to blocked work. Review drafts with the client before importing them.
+
+<!-- /mk-tour -->
+
 ```
 pip install requests
 python brief_to_tickets.py briefs/clear_brief.txt

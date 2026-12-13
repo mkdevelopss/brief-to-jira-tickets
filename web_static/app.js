@@ -29,11 +29,14 @@
       </div>
       <div class="split">
         <div class="card">
-          <div class="toolbar"><h2>Client brief</h2><span class="muted small" id="wc"></span></div>
+          <div class="toolbar"><h2>Client brief</h2>
+            <button class="btn btn-ghost btn-sm" id="outline" type="button">Use a brief template</button><span class="muted small" id="wc"></span></div>
           <div class="drop" id="drop">
             <label for="brief" class="sr">Client brief</label>
             <textarea id="brief" class="input" placeholder="Paste the client's brief here, or drop a .txt file…">${esc(draft)}</textarea>
           </div>
+          <div id="brief-check" hidden><span role="status"></span><progress max="5" value="0" aria-label="Template sections completed"></progress>
+            <button type="button" class="btn btn-sm btn-ghost" id="next-field">Next blank</button></div>
           <div class="toolbar">
             <div class="left">
               <button class="btn btn-primary" id="go">Create tickets</button>
@@ -56,11 +59,39 @@
         </div>
       </div>`;
     const ta = $("#brief");
-    const wc = () => { const n = ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0; $("#wc").textContent = `${n.toLocaleString()} words`; };
+    const outline = $("#outline");
+    outline.onclick = () => {
+      if (ta.value.trim()) return;
+      ta.value = "Goal: \n\nWho needs this?\n\nUser actions:\n\nAcceptance criteria:\n\nOut of scope:\n";
+      ta.dispatchEvent(new Event("input"));
+      ta.focus();
+      ta.setSelectionRange(6, 6);
+    };
+    const check = $("#brief-check");
+    function wc() {
+      outline.hidden = !!ta.value.trim();
+      const n = ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0;
+      $("#wc").textContent = n + (n === 1 ? " word" : " words");
+      const fields = Array.from(ta.value.matchAll(/^(Goal:|Who needs this\?|User actions:|Acceptance criteria:|Out of scope:)/gmi));
+      check.hidden = fields.length !== 5;
+      if (check.hidden) return;
+      const blanks = fields.filter((field,i) => !ta.value.slice(field.index + field[0].length, fields[i+1]?.index).trim());
+      check.querySelector("progress").value = 5 - blanks.length;
+      check.querySelector("span").textContent = (5 - blanks.length) + " of 5 sections filled";
+      const next = $("#next-field");
+      next.hidden = !blanks.length;
+      next.onclick = () => {
+        const field = blanks.find(f => f.index >= ta.selectionStart) || blanks[0];
+        if (!field) return;
+        const pos = field.index + field[0].length;
+        ta.focus();
+        ta.setSelectionRange(pos, pos);
+      };
+    }
     wc();
     ta.addEventListener("input", () => { wc(); store.set("draft", ta.value); draft = ta.value; });
     $("#go").addEventListener("click", () => start(ta.value));
-    $("#clear").addEventListener("click", () => { ta.value = ""; store.set("draft", ""); wc(); ta.focus(); });
+    $("#clear").addEventListener("click", () => { ta.value = ""; ta.dispatchEvent(new Event("input")); ta.focus(); });
     $("#file").addEventListener("change", (e) => readFile(e.target.files[0]));
     const drop = $("#drop");
     drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
@@ -127,6 +158,7 @@
         <div style="display:flex;flex-direction:column;gap:6px"><span class="eyebrow">Results</span><h1>${stories.length} tickets, ${r.questions.length} questions</h1>
           <p class="muted small">${r.words} words · ${esc(r.model || "LLM")} · ${esc(r.finished)}${r.elapsed ? ` · ${r.elapsed}s` : ""}</p></div>
         <div class="actions">
+          <button class="btn btn-ghost btn-sm" data-blockers>Export blocking questions</button>
           <button class="btn btn-ghost btn-sm" data-copy-questions>Copy questions for the client</button>
           <div class="menu"><button class="btn btn-dark btn-sm" data-menu aria-expanded="false">Export ▾</button>
             <div class="menu-list" hidden><button data-export="csv">Jira CSV</button><button data-export="json">JSON</button><button data-export="md">Markdown report</button></div></div>
@@ -273,6 +305,12 @@
       if (t.dataset.export === "json") download("tickets.json", JSON.stringify({ tickets: result.tickets, open_questions: result.questions }, null, 2), "application/json");
       if (t.dataset.export === "md") download("tickets.md", result.markdown, "text/markdown");
       t.parentElement.hidden = true;
+    }
+    else if (t.hasAttribute("data-blockers")) {
+      const rows = result.questions.filter(q=>q.blocks.length);
+      if (!rows.length) { toast("No questions are blocking tickets."); return; }
+      const note = rows.map(q => q.id + " · " + q.question + "\nBlocks " + q.blocks.join(", ") + "\nAnswer __________").join("\n\n");
+      download("decisions.txt", note, "text/plain");
     }
     else if (t.hasAttribute("data-copy-questions")) copy(clientQuestions());
     else if (t.dataset.copyTicket) copy(ticketText(result.tickets.find((x) => x.id === t.dataset.copyTicket)));
